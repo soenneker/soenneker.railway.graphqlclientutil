@@ -14,8 +14,8 @@ public sealed class RailwayGraphQlClientUtil : IRailwayGraphQlClientUtil
 
     public RailwayGraphQlClientUtil(IRailwayGraphQlHttpClient httpClient)
     {
-        _client = new AsyncSingleton<RailwayGraphQlClient>(async token =>
-            new RailwayGraphQlClient(new GraphQlHttpClient(await httpClient.Get(token))));
+        _client = new AsyncSingleton<RailwayGraphQlClient>(httpClient, static async (state, token) =>
+            new RailwayGraphQlClient(new GraphQlHttpClient(await ((IRailwayGraphQlHttpClient)state).Get(token))));
     }
 
     public ValueTask<RailwayGraphQlClient> Get(CancellationToken cancellationToken = default) => _client.Get(cancellationToken);
