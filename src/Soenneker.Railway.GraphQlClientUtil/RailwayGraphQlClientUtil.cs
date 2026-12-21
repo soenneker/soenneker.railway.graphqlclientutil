@@ -1,4 +1,4 @@
-using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Soenneker.Railway.GraphQlClient;
@@ -14,9 +14,17 @@ public sealed class RailwayGraphQlClientUtil : IRailwayGraphQlClientUtil
 
     public RailwayGraphQlClientUtil(IRailwayGraphQlHttpClient httpClient)
     {
-        _client = new AsyncSingleton<RailwayGraphQlClient>(httpClient, static async (state, token) =>
-            new RailwayGraphQlClient(new GraphQlHttpClient(await ((IRailwayGraphQlHttpClient)state).Get(token))));
+        _client = new AsyncSingleton<RailwayGraphQlClient>(httpClient, static (state, token) =>
+        {
+            ValueTask<HttpClient> pending = ((IRailwayGraphQlHttpClient)state).Get(token);
+            return pending.IsCompletedSuccessfully
+                ? new ValueTask<RailwayGraphQlClient>(new RailwayGraphQlClient(new GraphQlHttpClient(pending.Result)))
+                : AwaitClient(pending);
+        });
     }
+
+    private static async ValueTask<RailwayGraphQlClient> AwaitClient(ValueTask<HttpClient> pending) =>
+        new RailwayGraphQlClient(new GraphQlHttpClient(await pending));
 
     public ValueTask<RailwayGraphQlClient> Get(CancellationToken cancellationToken = default) => _client.Get(cancellationToken);
     public void Dispose() => _client.Dispose();
