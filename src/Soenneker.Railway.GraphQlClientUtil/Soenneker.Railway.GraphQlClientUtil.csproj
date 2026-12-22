@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Railway.HttpClients" Version="11.0.103" />
+        <PackageReference Include="Soenneker.Railway.HttpClients" Version="11.0.106" />
         <PackageReference Include="Soenneker.Railway.GraphQlClient" Version="11.0.85" />
     </ItemGroup>
 </Project>
